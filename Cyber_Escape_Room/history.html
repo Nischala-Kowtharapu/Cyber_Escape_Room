@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission History - Cyber Escape Room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="screen" style="align-items: flex-start; padding-top: 40px;">
+    <div class="start-card" style="width: 900px; max-width: 95%;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid #28536b; padding-bottom: 15px;">
+            <div style="text-align: left;">
+                <h2 style="color: #00d9ff; margin-bottom: 5px;">MISSION HISTORY</h2>
+                <p style="color: #8fa4b0; font-size: 14px;">Agent: <span id="agentName" style="color: #00eaff; font-weight: bold;">Loading...</span></p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="index.html" class="start-btn" style="text-decoration: none; display: inline-block;">PLAY MISSION</a>
+                <a href="logout" class="hint-btn" style="text-decoration: none; display: inline-block;">LOGOUT</a>
+            </div>
+        </div>
+
+        <div id="loading" style="color: #8fa4b0; padding: 20px;">Retrieving mission records...</div>
+
+        <div id="historyTableContainer" style="display: none; overflow-x: auto;">
+            <table class="history-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #28536b; color: #8fa4b0; font-size: 13px;">
+                        <th style="padding: 12px 10px;">SESSION #</th>
+                        <th style="padding: 12px 10px;">START TIME</th>
+                        <th style="padding: 12px 10px;">END TIME</th>
+                        <th style="padding: 12px 10px; text-align: center;">ROOMS</th>
+                        <th style="padding: 12px 10px; text-align: center;">HINTS</th>
+                        <th style="padding: 12px 10px; text-align: center;">SCORE</th>
+                        <th style="padding: 12px 10px; text-align: center;">STATUS</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+
+        <div id="noHistory" style="display: none; padding: 30px; color: #8fa4b0;">
+            <p>No previous missions found. Start your first mission!</p>
+            <div style="margin-top: 15px;">
+                <a href="index.html" class="start-btn" style="text-decoration: none; display: inline-block;">START MISSION</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const response = await fetch("history");
+        if (response.status === 401) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const data = await response.json();
+        document.getElementById("loading").style.display = "none";
+
+        if (data.success) {
+            document.getElementById("agentName").innerText = data.username || "Agent";
+            const tbody = document.getElementById("historyBody");
+            tbody.innerHTML = "";
+
+            if (!data.sessions || data.sessions.length === 0) {
+                document.getElementById("noHistory").style.display = "block";
+                return;
+            }
+
+            document.getElementById("historyTableContainer").style.display = "block";
+
+            data.sessions.forEach(sess => {
+                const tr = document.createElement("tr");
+                tr.style.borderBottom = "1px solid #162c3d";
+
+                let statusBadge = "";
+                if (sess.status === "COMPLETED") {
+                    statusBadge = "<span style='color: #00eaff; background: #00364d; padding: 4px 8px; border-radius: 4px; font-weight: bold;'>COMPLETED</span>";
+                } else if (sess.status === "TIME_UP") {
+                    statusBadge = "<span style='color: #ff6b6b; background: #4d0f19; padding: 4px 8px; border-radius: 4px; font-weight: bold;'>TIME'S UP</span>";
+                } else {
+                    statusBadge = "<span style='color: #ffd166; background: #4d3a00; padding: 4px 8px; border-radius: 4px; font-weight: bold;'>IN PROGRESS</span>";
+                }
+
+                tr.innerHTML = `
+                    <td style="padding: 12px 10px; color: #00d9ff; font-weight: bold;">#${sess.id}</td>
+                    <td style="padding: 12px 10px; color: #b8c7d1; font-size: 13px;">${sess.startTime || "-"}</td>
+                    <td style="padding: 12px 10px; color: #b8c7d1; font-size: 13px;">${sess.endTime || "-"}</td>
+                    <td style="padding: 12px 10px; text-align: center; color: white;">${sess.roomsCompleted} / 5</td>
+                    <td style="padding: 12px 10px; text-align: center; color: white;">${sess.hintsUsed}</td>
+                    <td style="padding: 12px 10px; text-align: center; color: #00d9ff; font-weight: bold; font-size: 16px;">${sess.score}</td>
+                    <td style="padding: 12px 10px; text-align: center;">${statusBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    } catch (err) {
+        document.getElementById("loading").innerText = "Failed to load mission records. Please try again.";
+    }
+});
+</script>
+</body>
+</html>

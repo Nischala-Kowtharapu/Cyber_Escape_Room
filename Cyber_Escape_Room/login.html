@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Cyber Escape Room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="screen">
+    <div class="start-card">
+        <div class="lock">🔐</div>
+        <h1>SECURITY ACCESS</h1>
+        <p class="subtitle">Authenticate to access the Cyber Escape Room mission terminal.</p>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div style="text-align: left; margin-bottom: 15px;">
+                <label for="username" style="color: #8fa4b0; font-size: 13px;">Agent Username:</label>
+                <input type="text" id="username" class="answer-input" placeholder="Enter username" required autocomplete="username">
+            </div>
+
+            <div style="text-align: left; margin-bottom: 20px;">
+                <label for="password" style="color: #8fa4b0; font-size: 13px;">Security Key / Password:</label>
+                <input type="password" id="password" class="answer-input" placeholder="Enter password" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" id="loginBtn" class="start-btn" style="width: 100%;">AUTHENTICATE</button>
+        </form>
+
+        <p id="authMessage" class="message"></p>
+
+        <div style="margin-top: 25px; border-top: 1px solid #28536b; padding-top: 15px;">
+            <p style="color: #b8c7d1; font-size: 14px;">
+                New operative? <a href="register.html" style="color: #00d9ff; text-decoration: none; font-weight: bold;">Create an Account</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+async function handleLogin(event) {
+    event.preventDefault();
+    const btn = document.getElementById("loginBtn");
+    const msg = document.getElementById("authMessage");
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+
+    btn.disabled = true;
+    btn.innerText = "AUTHENTICATING...";
+    msg.innerText = "";
+
+    try {
+        const response = await fetch("login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({ username, password })
+        });
+
+        const data = await response.json();
+        if (response.ok && data.success) {
+            msg.innerText = "Authentication successful! Entering terminal...";
+            msg.style.color = "#00eaff";
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 800);
+        } else {
+            msg.innerText = data.error || "Login failed. Check credentials.";
+            msg.style.color = "#ff6b6b";
+            btn.disabled = false;
+            btn.innerText = "AUTHENTICATE";
+        }
+    } catch (err) {
+        msg.innerText = "Server connection error. Please try again.";
+        msg.style.color = "#ff6b6b";
+        btn.disabled = false;
+        btn.innerText = "AUTHENTICATE";
+    }
+}
+</script>
+</body>
+</html>

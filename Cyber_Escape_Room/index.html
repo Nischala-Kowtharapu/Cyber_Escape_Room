@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Escape Room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top-nav">
+    <div class="agent-badge">
+        <span class="pulse-indicator"></span>
+        Agent: <strong id="navUsername">Authenticating...</strong>
+    </div>
+    <div class="top-nav-links">
+        <a href="history.html" class="nav-btn">Mission History</a>
+        <a href="logout" class="nav-btn logout-btn">Logout</a>
+    </div>
+</div>
+<div id="startScreen" class="screen">
+    <div class="start-card">
+        <div class="lock">🔐</div>
+        <h1>CYBER ESCAPE ROOM</h1>
+        <p class="subtitle">Solve the cybersecurity challenges and escape before time runs out.</p>
+        <button class="start-btn" onclick="startGame()">START MISSION</button>
+        <div class="rules">
+            <h3>MISSION RULES</h3>
+                <ul>
+                    <li>There are 5 rooms to complete.</li>
+                    <li>You have 5 minutes to finish the mission.</li>
+                    <li>Each correct answer gives 100 points.</li>
+                    <li>Use hints when you need help.</li>
+                    <li>Complete all rooms to escape.</li>
+                </ul>
+        </div>
+    </div>
+</div>
+<div id="gameScreen" class="game-screen" style="display:none;">
+    <div class="game-container">
+        <div class="game-header">
+            <div class="header-item">
+                <span class="header-label">ROOM</span>
+                <span class="header-value"><span id="currentRoom">1</span> / 5</span>
+            </div>
+            <div class="header-item">
+                <span class="header-label">SCORE</span>
+                <span class="header-value" id="score">0</span>
+            </div>
+            <div class="header-item">
+                <span class="header-label">TIME</span>
+                <span class="header-value" id="timer">5:00</span>
+            </div>
+            <div class="header-item">
+                <span class="header-label">HINTS</span>
+                <span class="header-value" id="hintsUsed">0</span>
+            </div>
+        </div>
+        <div class="room" id="room1">
+            <div class="room-number">ROOM 01</div>
+            <h2>Password Security</h2>
+            <p class="room-description">Create a strong password. It must contain at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character.</p>
+            <label for="password">Enter Password:</label>
+            <input type="password" id="password" class="answer-input" placeholder="Enter password">
+            <div class="actions">
+                <button class="submit-btn" onclick="checkRoom1()">CHECK PASSWORD</button>
+                <button class="hint-btn" onclick="showHint(1)">HINT</button>
+            </div>
+            <p class="hint" id="hint1" style="display:none;">Use 8 or more characters with an uppercase letter, lowercase letter, number, and special character such as @ or #.</p>
+            <p class="message" id="message1"></p>
+        </div>
+        <div class="room" id="room2">
+            <div class="room-number">ROOM 02</div>
+            <h2>Phishing Detection</h2>
+            <p class="room-description">You received the following messages. Select the message that is most likely a phishing attempt.</p>
+            <select id="website" class="select-input">
+                <option value="">Select a message</option>
+                <option value="safe">Your order has been delivered.</option>
+                <option value="phishing">Your bank account will be blocked. Click this link now.</option>
+                <option value="safe">Your library book is due tomorrow.</option>
+            </select>
+            <div class="actions">
+                <button class="submit-btn" onclick="checkRoom2()">ANALYZE MESSAGE</button>
+                <button class="hint-btn" onclick="showHint(2)">HINT</button>
+            </div>
+            <p class="hint" id="hint2" style="display:none;">Be careful with urgent messages asking you to click links or provide sensitive information.</p>
+            <p class="message" id="message2"></p>
+        </div>
+        <div class="room" id="room3">
+            <div class="room-number">ROOM 03</div>
+            <h2>Cryptography</h2>
+            <p class="room-description">The following message has been encrypted using a Caesar cipher. Decode it and enter the original message.</p>
+            <div class="cipher-box">KHOOR</div>
+            <label for="room3Answer">Decoded Message:</label>
+            <input type="text" id="room3Answer" class="answer-input" placeholder="Enter decoded message">
+            <div class="actions">
+                <button class="submit-btn" onclick="checkRoom3()">DECODE</button>
+                <button class="hint-btn" onclick="showHint(3)">HINT</button>
+            </div>
+            <p class="hint" id="hint3" style="display:none;">Move every letter 3 positions backward in the alphabet.</p>
+            <p class="message" id="message3"></p>
+        </div>
+        <div class="room" id="room4">
+            <div class="room-number">ROOM 04</div>
+            <h2>Network Security</h2>
+            <p class="room-description">Select the secure communication protocol and confirm that a firewall is enabled.</p>
+            <h3 class="question-title">Which protocol should be used for secure communication?</h3>
+            <div class="radio-options">
+                <label class="check-option">
+                    <input type="radio" name="protocol" value="http" id="http">
+                    HTTP
+                </label>
+                <label class="check-option">
+                    <input type="radio" name="protocol" value="https" id="https">
+                    HTTPS
+                </label>
+            </div>
+            <label class="check-option">
+                <input type="checkbox" id="firewall">
+                Firewall is enabled
+            </label>
+            <div class="actions">
+                <button class="submit-btn" onclick="checkRoom4()">CHECK SECURITY</button>
+                <button class="hint-btn" onclick="showHint(4)">HINT</button>
+            </div>
+            <p class="hint" id="hint4" style="display:none;">HTTPS provides encrypted communication. A firewall helps protect a network from unauthorized access.</p>
+            <p class="message" id="message4"></p>
+        </div>
+        <div class="room" id="room5">
+            <div class="room-number">ROOM 05</div>
+            <h2>Digital Forensics</h2>
+            <p class="room-description">You are investigating a suspicious computer. Select the evidence that could indicate suspicious activity and choose the investigation priority.</p>
+            <h3 class="question-title">Select the suspicious evidence:</h3>
+            <label class="check-option">
+                <input type="checkbox" id="evidence1">
+                Unknown programs installed
+            </label>
+            <label class="check-option">
+                <input type="checkbox" id="evidence2">
+                Multiple failed login attempts
+            </label>
+            <label class="check-option">
+                <input type="checkbox" id="evidence3">
+                Unusual network connections
+            </label>
+            <label class="check-option">
+                <input type="checkbox" id="evidence4">
+                Normal desktop wallpaper
+            </label>
+            <h3 class="question-title">Investigation Priority:</h3>
+            <select id="investigation" class="select-input">
+                <option value="">Select priority</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+            </select>
+            <div class="actions">
+                <button class="submit-btn" onclick="checkRoom5()">ANALYZE EVIDENCE</button>
+                <button class="hint-btn" onclick="showHint(5)">HINT</button>
+            </div>
+            <p class="hint" id="hint5" style="display:none;">Unknown programs, failed logins and unusual network connections are suspicious. This investigation needs high priority.</p>
+            <p class="message" id="message5"></p>
+        </div>
+    </div>
+</div>
+<div id="finalScreen" class="screen" style="display:none;">
+    <div class="final-card">
+        <h2 id="finalTitle">MISSION COMPLETE</h2>
+        <p>Your Final Score</p>
+        <div class="final-score" id="finalScore">0</div>
+        <div class="result-info">
+            <div class="result-box">
+                <span>Rooms Completed</span>
+                <strong id="roomsCompleted">0 / 5</strong>
+            </div>
+            <div class="result-box">
+                <span>Hints Used</span>
+                <strong id="finalHints">0</strong>
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+            <button class="start-btn" onclick="restartGame()">PLAY AGAIN</button>
+            <a href="history.html" class="hint-btn" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">VIEW HISTORY</a>
+        </div>
+    </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
